@@ -22,6 +22,8 @@ public class MainActivity extends Activity {
         TextView sub=text("Analisis visual candle • offline • eksperimental",13);add(outer,sub);
         Button pick=button("1. PILIH SCREENSHOT");add(outer,pick);
         chart=new ChartView();outer.addView(chart,new LinearLayout.LayoutParams(-1,dp(310)));
+        Spinner durasi=new Spinner(this);String[] pilihan={"5 detik","10 detik","15 detik","30 detik","1 menit","2 menit","3 menit","5 menit","10 menit","15 menit","30 menit","1 jam"};ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,pilihan);durasi.setAdapter(adapter);durasi.setBackgroundColor(Color.WHITE);add(outer,durasi);
+        long[] waktu={5,10,15,30,60,120,180,300,600,900,1800,3600};TextView timer=text("00:00",24);add(outer,timer);Button mulai=button("MULAI HITUNG MUNDUR");add(outer,mulai);mulai.setOnClickListener(v->{mulai.setEnabled(false);new android.os.CountDownTimer(waktu[durasi.getSelectedItemPosition()]*1000,1000){public void onTick(long ms){long s=(ms+999)/1000;timer.setText(String.format(Locale.US,"%02d:%02d",s/60,s%60));}public void onFinish(){timer.setText("PERIODE SELESAI");mulai.setEnabled(true);}}.start();});
         TextView hint=text("2. Seret pada gambar untuk memilih area grafik saja (hindari tombol, teks dan indikator).",13);add(outer,hint);
         scan=button("3. SCAN CANDLE");scan.setEnabled(false);add(outer,scan);
         ScrollView scroll=new ScrollView(this);outer.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
