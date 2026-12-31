@@ -20,6 +20,8 @@ public class MainActivity extends Activity {
         LinearLayout outer=new LinearLayout(this);outer.setOrientation(1);outer.setPadding(dp(16),dp(12),dp(16),dp(16));outer.setBackgroundColor(bg);setContentView(outer);
         TextView title=text("OLYM SCANNER",25);add(outer,title);
         TextView sub=text("Analisis visual candle • offline • eksperimental",13);add(outer,sub);
+        Button auto=button("TANGKAP LAYAR OTOMATIS");add(outer,auto);auto.setOnClickListener(v->{android.media.projection.MediaProjectionManager m=(android.media.projection.MediaProjectionManager)getSystemService(MEDIA_PROJECTION_SERVICE);startActivityForResult(m.createScreenCaptureIntent(),2);});
+        Button stop=button("STOP TANGKAP LAYAR");add(outer,stop);stop.setOnClickListener(v->{stopService(new Intent(this,CaptureService.class));});
         Button pick=button("1. PILIH SCREENSHOT");add(outer,pick);
         chart=new ChartView();outer.addView(chart,new LinearLayout.LayoutParams(-1,dp(310)));
         Spinner durasi=new Spinner(this);String[] pilihan={"5 detik","10 detik","15 detik","30 detik","1 menit","2 menit","3 menit","5 menit","10 menit","15 menit","30 menit","1 jam"};ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,pilihan);durasi.setAdapter(adapter);durasi.setBackgroundColor(Color.WHITE);add(outer,durasi);
@@ -33,7 +35,7 @@ public class MainActivity extends Activity {
         pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,1);});
         scan.setOnClickListener(v->analyze());
     }
-    @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(req!=1||res!=RESULT_OK||data==null)return;
+    @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(req==2){if(res==RESULT_OK && data!=null){Intent service=new Intent(this,CaptureService.class);service.putExtra("result_code",res);service.putExtra("capture_data",data);if(android.os.Build.VERSION.SDK_INT>=26)startForegroundService(service);else startService(service);}else{Toast.makeText(this,"Izin tangkap layar dibatalkan",Toast.LENGTH_SHORT).show();}return;}if(req!=1||res!=RESULT_OK||data==null)return;
         try {Uri uri=data.getData();BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
             try(java.io.InputStream s=getContentResolver().openInputStream(uri)){BitmapFactory.decodeStream(s,null,o);}
             o.inJustDecodeBounds=false;o.inSampleSize=1;while(Math.max(o.outWidth,o.outHeight)/o.inSampleSize>1600)o.inSampleSize*=2;
